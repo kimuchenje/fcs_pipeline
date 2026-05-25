@@ -1,27 +1,27 @@
 """
 Demirer Lab — N. benthamiana Protoplast Flow Cytometry Pipeline
 ===============================================================
-Sequential gating for mGold2t / FDA viability and mCherry detection.
+Sequential gating for transformation reporter / viability and target fluorescence detection.
 
 Gate hierarchy
 --------------
-    P1         Intact protoplast scatter gate    FSC-A  vs  SSC-A
-    P2         Singlet gate                      FSC-A  vs  FSC-Width
-    P_MGOLD    mGold2t / FDA live-cell gate      FSC-A  vs  525Blue-H
-    MC         mCherry expression gate           FSC-A  vs  610Yellow-H
+    P1         Intact protoplast scatter gate             FSC-A  vs  SSC-A
+    P2         Singlet gate                               FSC-A  vs  FSC-Width
+    P_MGOLD    Transformation reporter / viability gate   FSC-A  vs  525Blue-H
+    MC         Target fluorescence readout gate           FSC-A  vs  610Yellow-H
 
 Statistics
 ----------
-For samples WITHOUT an mGold2t/FDA signal (controls):
-    mCherry% = MC ∩ P2  /  P2          (denominator = P2 singlets)
+For samples WITHOUT a transformation reporter signal (controls):
+    Target% = MC ∩ P2  /  P2          (denominator = P2 singlets)
 
-For samples WITH an mGold2t/FDA signal (experimental constructs):
-    mCherry% = MC ∩ P_MGOLD  /  P_MGOLD  (denominator = mGold2t⁺ cells)
+For samples WITH a transformation reporter signal (experimental constructs):
+    Target% = MC ∩ P_MGOLD  /  P_MGOLD  (denominator = reporter⁺ cells)
 
 Outputs
 -------
-    gating_strategy.svg    — 4-sample × 4-gate methods figure (SVG, dpi=600)
-    supp_fig_mcherry.pdf   — channels-as-rows × samples-as-columns figure
+    gating_strategy.svg              — 4-sample × 4-gate methods figure (SVG, dpi=600)
+    supp_reporter_fluorescence.pdf   — channels-as-rows × samples-as-columns figure
 
 Instrument  CytFLEX (Beckman Coulter)
 Channels    525Blue-H  excitation 488 nm, emission ~530 nm  (FDA / mGold2t)
@@ -534,7 +534,7 @@ def make_gating_strategy_figure(samples=None, out_dir=None):
 # Channels as rows (mGold2t top, mCherry bottom) × samples as columns.
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-def make_supp_mcherry_figure(samples=None, out_dir=None, filename='supp_fig_mcherry.pdf'):
+def make_supp_mcherry_figure(samples=None, out_dir=None, filename='supp_reporter_fluorescence.pdf'):
     """Generate and save the supplementary mGold2t / mCherry figure.
 
     Parameters

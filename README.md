@@ -12,14 +12,14 @@ Demirer Lab, Caltech Division of Chemistry and Chemical Engineering (CCE)
 All events
     └── P1  (FSC-A vs SSC-A)              — intact protoplast scatter gate
             └── P2  (FSC-A vs FSC-Width)  — singlet gate (doublet exclusion)
-                    └── P_MGOLD  (FSC-A vs 525Blue-H)  — FDA⁺ / mGold2t⁺ gate
-                                └── MC  (FSC-A vs 610Yellow-H)  — mCherry⁺ gate
+                    └── P_MGOLD  (FSC-A vs 525Blue-H)  — transformation reporter / viability gate
+                                └── MC  (FSC-A vs 610Yellow-H)  — target fluorescence readout gate
 ```
 
 ## Figures produced
 
 - `gating_strategy.svg` — 4 samples × 4 gate steps grid with pseudocolor density scatter
-- `supp_fig_mcherry.pdf` — mGold2t and mCherry detection across experimental and control samples
+- `supp_reporter_fluorescence.pdf` — transformation reporter and target fluorescence detection across experimental and control samples
 
 ## Usage
 
