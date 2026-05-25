@@ -21,7 +21,7 @@ For samples WITH a transformation reporter signal (experimental constructs):
 Outputs
 -------
     gating_strategy.svg              — 4-sample × 4-gate methods figure (SVG, dpi=600)
-    supp_reporter_fluorescence.pdf   — channels-as-rows × samples-as-columns figure
+    final_fluorescence_gate.pdf   — channels-as-rows × samples-as-columns figure
 
 Instrument  CytFLEX (Beckman Coulter)
 Channels    525Blue-H  excitation 488 nm, emission ~530 nm  (FDA / mGold2t)
@@ -534,7 +534,7 @@ def make_gating_strategy_figure(samples=None, out_dir=None):
 # Channels as rows (mGold2t top, mCherry bottom) × samples as columns.
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-def make_supp_mcherry_figure(samples=None, out_dir=None, filename='supp_reporter_fluorescence.pdf'):
+def make_supp_mcherry_figure(samples=None, out_dir=None, filename='final_fluorescence_gate.pdf'):
     """Generate and save the supplementary mGold2t / mCherry figure.
 
     Parameters

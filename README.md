@@ -19,7 +19,7 @@ All events
 ## Figures produced
 
 - `gating_strategy.svg` — 4 samples × 4 gate steps grid with pseudocolor density scatter
-- `supp_reporter_fluorescence.pdf` — transformation reporter and target fluorescence detection across experimental and control samples
+- `final_fluorescence_gate.pdf` — transformation reporter and target fluorescence across samples
 
 ## Usage
 
