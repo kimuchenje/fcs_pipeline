@@ -67,11 +67,16 @@ DATA_DIR = os.path.join(
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # Channel names as stored in the FCS files
-CH_525    = 'FDA 525Blue-H'       # FDA viability / mGold2t channel
-CH_CHERRY = 'MCherry 610Yellow-H' # mCherry channel
+CH_525    = 'FDA 525Blue-H'       # transformation reporter / viability channel
+CH_CHERRY = 'MCherry 610Yellow-H' # target fluorescence channel
 FSC       = 'FSC-A'
 SSC       = 'SSC-A'
 FSC_W     = 'FSC-Width'
+
+# Display names for the two fluorescence channels
+# Change these to match your fluorophores (e.g. 'BFP', 'YFP')
+REPORTER_LABEL = 'mGold2t'  # transformation reporter / viability marker (CH_525)
+TARGET_LABEL   = 'mCherry'  # target fluorescence readout (CH_CHERRY)
 
 # FSC axis scale factor: raw values are ~1e7, display as ×10⁵
 S = 1 / 1e5
@@ -367,7 +372,7 @@ def make_gating_strategy_figure(samples=None, out_dir=None):
         rows.append(r)
         print(f"  {label.replace(chr(10), ' ')}: "
               f"N={r['N']:,}  P1={r['n1']:,}  P2={r['n2']:,}  "
-              f"mGold2t⁺/FDA⁺={r['n_mg']:,}  mCherry⁺={r['n_mc']:,}")
+              f"{REPORTER_LABEL}⁺={r['n_mg']:,}  {TARGET_LABEL}⁺={r['n_mc']:,}")
 
     # ── Shared axis limits ────────────────────────────────────────────────────
     xlim     = (-2, 120)
@@ -412,7 +417,7 @@ def make_gating_strategy_figure(samples=None, out_dir=None):
 
     # Column headers
     col_headers = ['All events', 'Gate: cells (P1)',
-                   'Gate: singlets (P2)', 'Gate: FDA 525B⁺ / mGold2t⁺']
+                   'Gate: singlets (P2)', f'Gate: {REPORTER_LABEL}⁺']
     for ci, hdr in enumerate(col_headers):
         axes[0, ci].set_title(hdr, fontsize=10, fontweight='bold', pad=8)
 
@@ -453,7 +458,7 @@ def make_gating_strategy_figure(samples=None, out_dir=None):
         ax.set_yscale('log')
         ax.set(xlim=xlim, ylim=ylim_525)
         style_log_axis(ax)
-        ax.set_ylabel('FDA / mGold2t  525Blue-H')
+        ax.set_ylabel(f'{REPORTER_LABEL}  525Blue-H')
         if is_bot: ax.set_xlabel('FSC-A (×10⁵)')
         else:      ax.tick_params(labelbottom=False)
 
@@ -468,7 +473,7 @@ def make_gating_strategy_figure(samples=None, out_dir=None):
         ax.set_yscale('log')
         ax.set(xlim=xlim, ylim=ylim_mc)
         style_log_axis(ax)
-        ax.set_ylabel('mCherry  610Yellow-H')
+        ax.set_ylabel(f'{TARGET_LABEL}  610Yellow-H')
         if is_bot: ax.set_xlabel('FSC-A (×10⁵)')
         else:      ax.tick_params(labelbottom=False)
 
@@ -482,15 +487,14 @@ def make_gating_strategy_figure(samples=None, out_dir=None):
          "form a tight diagonal band. Gate P2 excludes doublets and multiplets,\n"
          "which appear above the diagonal as broad-width events. The majority\n"
          "of P1-gated events fall within P2 (minimal doublet formation)."),
-        ("P2 singlets shown as FSC-A vs FDA 525Blue-H. Live cells are identified\n"
-         "by FDA fluorescence (fluorescein diacetate cleaved by metabolically active\n"
-         "cells). Note: mGold2t is detected on the same 525Blue-H channel, so\n"
-         "experimental samples use an analogous gate to select mGold2t⁺ cells\n"
-         "rather than FDA⁺ cells."),
-        ("Live FDA⁺ / mGold2t⁺ singlets shown as FSC-A vs mCherry 610Yellow-H.\n"
-         "Gate boundary is set above autofluorescence using the mCherry positive\n"
-         "control sample. Event counts and percentages within each gate are\n"
-         "shown in the lower right corner of each panel."),
+        (f"P2 singlets shown as FSC-A vs {REPORTER_LABEL} 525Blue-H. Gate selects\n"
+         f"transformation reporter-positive or viable cells ({REPORTER_LABEL}⁺).\n"
+         f"Adjust the P_MGOLD gate coordinates if your reporter population\n"
+         f"shifts on your instrument or under different experimental conditions."),
+        (f"{REPORTER_LABEL}⁺ singlets shown as FSC-A vs {TARGET_LABEL} 610Yellow-H.\n"
+         f"Gate boundary is set above autofluorescence using a {TARGET_LABEL}\n"
+         f"positive control sample. Event counts and percentages within each\n"
+         f"gate are shown in the lower right corner of each panel."),
     ]
     box_style = dict(boxstyle='round,pad=0.5', facecolor='#f4f4f4',
                      edgecolor='#bbbbbb', linewidth=0.8)
@@ -530,8 +534,8 @@ def make_gating_strategy_figure(samples=None, out_dir=None):
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# FIGURE 2 — SUPPLEMENTARY mCherry FIGURE
-# Channels as rows (mGold2t top, mCherry bottom) × samples as columns.
+# FIGURE 2 — FINAL FLUORESCENCE GATE FIGURE
+# Channels as rows (reporter top, target bottom) × samples as columns.
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 def make_supp_mcherry_figure(samples=None, out_dir=None, filename='final_fluorescence_gate.pdf'):
@@ -549,7 +553,7 @@ def make_supp_mcherry_figure(samples=None, out_dir=None, filename='final_fluores
     if out_dir is None:
         out_dir = OUT_DIR
 
-    print("Supplementary mCherry figure — loading samples…")
+    print("Final fluorescence gate figure — loading samples…")
     cols = []
     for fname, col_title, ch_525, is_control in samples:
         r = load_and_gate(fname, ch_525=ch_525)
@@ -559,8 +563,8 @@ def make_supp_mcherry_figure(samples=None, out_dir=None, filename='final_fluores
         cols.append(r)
         print(f"  {col_title.replace(chr(10), ' ')}: "
               f"N={r['N']:,}  P2={r['n2']:,}  "
-              f"mGold2t⁺={r['n_mg']:,}  "
-              f"mCherry⁺={r['n_mc']:,}  mCherry⁺(from P2)={r['n_mc_from_p2']:,}")
+              f"{REPORTER_LABEL}⁺={r['n_mg']:,}  "
+              f"{TARGET_LABEL}⁺={r['n_mc']:,}  {TARGET_LABEL}⁺(from P2)={r['n_mc_from_p2']:,}")
 
     # ── Shared axis limits ────────────────────────────────────────────────────
     xlim = (-2, 120)
@@ -592,7 +596,7 @@ def make_supp_mcherry_figure(samples=None, out_dir=None, filename='final_fluores
     fig.subplots_adjust(left=0.10, right=0.99, top=0.88,
                         bottom=0.09, wspace=0.28, hspace=0.18)
 
-    row_labels = ['mGold2t\n(525Blue-H)', 'mCherry\n(610Yellow-H)']
+    row_labels = [f'{REPORTER_LABEL}\n(525Blue-H)', f'{TARGET_LABEL}\n(610Yellow-H)']
     row_colors = ['#b8860b', '#b03060']
 
     for ci, (c, scol) in enumerate(zip(cols, SUPP_SAMPLE_COLORS)):
@@ -620,7 +624,7 @@ def make_supp_mcherry_figure(samples=None, out_dir=None, filename='final_fluores
         ax.set_yscale('log')
         ax.set(xlim=xlim, ylim=ylim_525)
         style_log_axis(ax)
-        ax.set_ylabel('mGold2t 525Blue-H')
+        ax.set_ylabel(f'{REPORTER_LABEL} 525Blue-H')
         ax.tick_params(axis='x', labelbottom=False)
         if ci > 0:
             ax.set_ylabel('')
@@ -631,7 +635,7 @@ def make_supp_mcherry_figure(samples=None, out_dir=None, filename='final_fluores
         # Constructs: plot mGold2t⁺ events, denominator = n_mg
         ax       = axes[1, ci]
         mc_mask  = p2 if c['is_control'] else p_mg
-        pop_lbl  = 'P2 singlets' if c['is_control'] else 'mGold2t⁺ cells'
+        pop_lbl  = 'P2 singlets' if c['is_control'] else f'{REPORTER_LABEL}⁺ cells'
 
         if c['is_control']:
             n_num   = c['n_mc_from_p2']
@@ -653,7 +657,7 @@ def make_supp_mcherry_figure(samples=None, out_dir=None, filename='final_fluores
         ax.set_yscale('log')
         ax.set(xlim=xlim, ylim=ylim_mc)
         style_log_axis(ax)
-        ax.set_ylabel('mCherry 610Yellow-H')
+        ax.set_ylabel(f'{TARGET_LABEL} 610Yellow-H')
         ax.set_xlabel('FSC-A (×10⁵)')
         if ci > 0:
             ax.set_ylabel('')
